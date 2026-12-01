@@ -1,0 +1,54 @@
+name: CodeBoarding demo results
+
+# Republishes run 44516754484's review with a hand-written guide and risks
+# (.github/codeboarding-demo/), so the review page reads them. Runs only when the
+# `codeboarding-demo-results` label is added; the review workflow ignores labels.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  republish:
+    if: github.event.label.name == 'codeboarding-demo-results' && github.event.pull_request.number == 1
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      SOURCE_RUN: '44516754484'
+      REVIEW: codeboarding-review-44516754484-1
+      BASE: codeboarding-base-fde0f40bd60b52b4-1cbce0e16c8628b957318d09897ec5ab0fc8f43a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/codeboarding-demo
+      - name: Download the original review and its base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$SOURCE_RUN" -R "$GITHUB_REPOSITORY" -n "$REVIEW" -D review
+          gh run download "$SOURCE_RUN" -R "$GITHUB_REPOSITORY" -n "$BASE" -D base
+          find review base -type f | sort
+      - name: Re-upload the base with longer retention
+        id: base
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BASE }}
+          path: base/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Swap in the hand-written guide and risks
+        run: |
+          cp .github/codeboarding-demo/review_guide.json review/review_guide.json
+          cp .github/codeboarding-demo/architecture.json review/closed/architecture.json
+          jq --arg id '${{ steps.base.outputs.artifact-id }}' '.base_artifact_id = $id' review/metadata.json > m.json
+          mv m.json review/metadata.json
+          cat review/metadata.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codeboarding-review-${{ github.run_id }}-1
+          path: review/
+          retention-days: 90
+          if-no-files-found: error

@@ -1,0 +1,232 @@
+{
+ "feature": "architecture",
+ "schema": 1,
+ "status": "ok",
+ "repo": "CodeBoarding/com.ruuvi.station",
+ "pr": 1,
+ "headSha": "e005744867645a68a64f40a74626021a3aad88e6",
+ "generator": {
+  "model": "hand-written",
+  "hosted": true,
+  "version": "afbdae3a9557"
+ },
+ "coverage": {
+  "languages": [
+   "Kotlin"
+  ],
+  "files": {
+   "seen": 17,
+   "total": 17
+  },
+  "unread": [],
+  "partlyRead": 0,
+  "skippedFiles": 8,
+  "source": true
+ },
+ "data": {
+  "findings": [
+   {
+    "id": "w1",
+    "source": "model",
+    "kind": "State lost on process death",
+    "riskKind": "Sign-in can fail for real users",
+    "severity": "medium",
+    "title": "A code typed after Android stops the app is thrown away",
+    "impact": "The email is kept only in memory. If Android stops the app while the person is in their mail app reading the code, typing it on return sends them back to the email page with no message, and the code they typed is discarded.",
+    "fix": "Keep the email in SavedStateHandle or as an argument of the code route, and tell the person why when it is missing.",
+    "fact": "SignInViewModel holds the email in a MutableStateFlow; the comment above the check names this case.",
+    "anchors": {
+     "code": {
+      "file": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt",
+      "line": 66
+     },
+     "flow": {
+      "change": "u1",
+      "call": [
+       "app/src/main/java/com/ruuvi/station/network/ui/SignInActivity.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInActivity.onCreate(Bundle?)",
+       "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.verifyCode(String)"
+      ]
+     },
+     "map": {
+      "components": [
+       "1.1.3.1"
+      ],
+      "expand": [
+       "1",
+       "1.1",
+       "1.1.3"
+      ],
+      "edges": []
+     }
+    }
+   },
+   {
+    "id": "w2",
+    "source": "model",
+    "kind": "Personal data in a URL",
+    "riskKind": "Privacy",
+    "severity": "medium",
+    "title": "The account email now travels in the verify URL",
+    "impact": "GET /verify sends the email as a query parameter beside the code. The app hides it from its own logs, but server access logs and proxies keep full URLs, so every sign-in records the address next to its code.",
+    "fix": "Send the code and email in a POST body, or confirm the cloud strips query strings from its logs.",
+    "anchors": {
+     "code": {
+      "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt",
+      "line": 16
+     },
+     "flow": {
+      "change": "u1",
+      "call": [
+       "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+       "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkApi.verifyUser(String, String)"
+      ]
+     },
+     "map": {
+      "components": [
+       "1.1.2.2"
+      ],
+      "expand": [
+       "1",
+       "1.1",
+       "1.1.2"
+      ],
+      "edges": []
+     }
+    }
+   },
+   {
+    "id": "w3",
+    "source": "model",
+    "kind": "Release order",
+    "riskKind": "Cloud contract",
+    "severity": "note",
+    "title": "Installed app versions keep verifying without an email",
+    "impact": "This version sends the email with every code; every version already installed sends the code alone. If the cloud starts requiring the email, people who have not updated cannot sign in.",
+    "fix": "Have the cloud accept both forms, and decide when the code-only form is retired.",
+    "anchors": {
+     "code": {
+      "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+      "line": 45
+     },
+     "flow": {
+      "change": "u1",
+      "call": [
+       "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+       "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)"
+      ]
+     },
+     "map": {
+      "components": [
+       "1.1.2.2"
+      ],
+      "expand": [
+       "1",
+       "1.1",
+       "1.1.2"
+      ],
+      "edges": []
+     }
+    }
+   },
+   {
+    "id": "w4",
+    "source": "model",
+    "kind": "Copy the server owns",
+    "riskKind": "User experience",
+    "severity": "note",
+    "title": "The lockout message promises a 15-minute wait in six languages",
+    "impact": "The cloud decides how long a lockout lasts, but the too-many-attempts text fixes it at 15 minutes. If the window changes, the message is wrong in every language until the next release. The used and expired messages also say to request a new code, and the code page has no button for that.",
+    "fix": "Drop the number or read it from the response, and add a resend action on the code page.",
+    "anchors": {
+     "code": {
+      "file": "app/src/main/res/values/strings.xml",
+      "line": 391
+     },
+     "flow": {
+      "change": "u2",
+      "call": [
+       "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+       "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkResponseLocalizer.localizeResponse(RuuviNetworkResponse?)"
+      ]
+     },
+     "map": {
+      "components": [
+       "1.1.2.3"
+      ],
+      "expand": [
+       "1",
+       "1.1",
+       "1.1.2"
+      ],
+      "edges": []
+     }
+    }
+   },
+   {
+    "id": "w5",
+    "source": "model",
+    "kind": "Untranslated error",
+    "riskKind": "User experience",
+    "severity": "note",
+    "title": "Network failures still show the raw exception text",
+    "impact": "When the request fails before the server answers (offline, timeout), the error shown is the exception's own English message, such as \"Unable to resolve host\". Every other failure on this path is now translated.",
+    "fix": "Map exceptions to a translated network-error string.",
+    "anchors": {
+     "code": {
+      "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt",
+      "line": 106
+     },
+     "flow": {
+      "change": "u1",
+      "call": [
+       "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+       "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkApi.verifyUser(String, String)"
+      ]
+     },
+     "map": {
+      "components": [
+       "1.1.2.2"
+      ],
+      "expand": [
+       "1",
+       "1.1",
+       "1.1.2"
+      ],
+      "edges": []
+     }
+    }
+   },
+   {
+    "id": "w6",
+    "source": "model",
+    "kind": "Incomplete redaction",
+    "riskKind": "Privacy",
+    "severity": "note",
+    "title": "Push tokens still reach the log files of file-logging builds",
+    "impact": "The withFileLogs flavour writes every Timber line to disk, release builds included. This PR keeps the sign-in code out of those lines, but the Firebase push token is still logged in full by MyAccountActivity, PushRegisterInteractor and RuuviFirebaseMessagingService.",
+    "fix": "Log that a token exists, not its value.",
+    "anchors": {
+     "code": {
+      "file": "app/src/main/java/com/ruuvi/station/network/ui/MyAccountActivity.kt",
+      "line": 58
+     },
+     "flow": {
+      "change": "u3"
+     },
+     "map": {
+      "components": [
+       "1.1.3.4",
+       "1.4"
+      ],
+      "expand": [
+       "1",
+       "1.1",
+       "1.1.3"
+      ],
+      "edges": []
+     }
+    }
+   }
+  ]
+ }
+}

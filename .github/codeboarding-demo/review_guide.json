@@ -1,0 +1,678 @@
+{
+ "version": 1,
+ "repo": "CodeBoarding/com.ruuvi.station",
+ "pr": 1,
+ "headSha": "e005744867645a68a64f40a74626021a3aad88e6",
+ "baseSha": "1cbce0e16c8628b957318d09897ec5ab0fc8f43a",
+ "generatedAt": "2026-11-19T12:05:12.326Z",
+ "generator": "hand-written",
+ "summary": "Sign-in codes are now checked together with the account email, wrong codes get their own translated messages, and logs stop carrying tokens, codes and addresses",
+ "coverage": {
+  "files": 25,
+  "lines": 920,
+  "otherFiles": 0,
+  "otherLines": 0
+ },
+ "themes": [
+  {
+   "id": "t1",
+   "title": "Signing in by code names the account",
+   "what": "The code is verified together with the email, and failures say why.",
+   "changes": [
+    "u1",
+    "u2"
+   ]
+  },
+  {
+   "id": "t2",
+   "title": "Secrets stay out of logs",
+   "what": "Release builds stop logging HTTP traffic, and debug logs hide codes, tokens and addresses.",
+   "changes": [
+    "u3"
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "id": "u1",
+   "n": 1,
+   "kind": "change",
+   "bucket": "judge",
+   "title": "Verifying a code now names the account",
+   "what": "The sign-in screen sends the email it asked for together with the code, and only a real success signs the person in.",
+   "look": {
+    "text": "Success now means the server said success. Before, any answer with data and no error text signed the person in.",
+    "type": "verify",
+    "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+    "line": 49,
+    "side": "head"
+   },
+   "files": [
+    "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt",
+    "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt",
+    "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+    "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt",
+    "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt"
+   ],
+   "lines": 63,
+   "components": [
+    "1.1.3.1",
+    "1.1.2.2"
+   ],
+   "functions": [
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/SignInActivity.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInActivity.onCreate(Bundle?)",
+     "label": "SignInActivity.onCreate(Bundle?)",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/SignInActivity.kt",
+     "line": 60,
+     "component": "1.1.3.1",
+     "status": "unchanged"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.submitEmail(String)",
+     "label": "SignInViewModel.submitEmail(String)",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt",
+     "line": 40,
+     "component": "1.1.3.1",
+     "status": "changed",
+     "role": "Asks for a code by email",
+     "changed": "Remembers the trimmed address for the code step"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.verifyCode(String)",
+     "label": "SignInViewModel.verifyCode(String)",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt",
+     "line": 64,
+     "component": "1.1.3.1",
+     "status": "changed",
+     "role": "Checks the code the person typed",
+     "changed": "Sends the remembered email with the code; with none, goes back to the email page"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "label": "NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt",
+     "line": 25,
+     "component": "1.1.2.2",
+     "status": "new",
+     "role": "Signs in with a code",
+     "changed": "Takes the email; reports a translated error, or nothing on success"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "label": "RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+     "line": 45,
+     "component": "1.1.2.2",
+     "status": "new",
+     "role": "Verifies the code and keeps the session",
+     "changed": "Takes the email; saves the session only when the server says success"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "label": "RuuviNetworkRepository.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt",
+     "line": 93,
+     "component": "1.1.2.2",
+     "status": "new",
+     "role": "Calls the verify endpoint",
+     "changed": "Passes the email through"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkApi.verifyUser(String, String)",
+     "label": "RuuviNetworkApi.verifyUser(String, String)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt",
+     "line": 16,
+     "component": "1.1.2.2",
+     "status": "new",
+     "role": "Declares GET /verify",
+     "changed": "Adds the email query parameter beside the code"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.registerUser(UserRegisterRequest, (UserRegisterResponse?) -> Unit)",
+     "label": "RuuviNetworkInteractor.registerUser(UserRegisterRequest, (UserRegisterResponse?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+     "line": 38,
+     "component": "1.1.2.2",
+     "status": "unchanged"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/NetworkTokenRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkTokenRepository.saveTokenInfo(NetworkTokenInfo)",
+     "label": "NetworkTokenRepository.saveTokenInfo(NetworkTokenInfo)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/NetworkTokenRepository.kt",
+     "line": 9,
+     "component": "1.1.2.4",
+     "status": "unchanged"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/firebase/domain/FirebaseInteractor.kt|app.src.main.java.com.ruuvi.station.firebase.domain.FirebaseInteractor",
+     "label": "domain.FirebaseInteractor",
+     "file": "app/src/main/java/com/ruuvi/station/firebase/domain/FirebaseInteractor.kt",
+     "line": 19,
+     "component": "1.4",
+     "status": "unchanged"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/firebase/domain/PushRegisterInteractor.kt|app.src.main.java.com.ruuvi.station.firebase.domain.PushRegisterInteractor",
+     "label": "domain.PushRegisterInteractor",
+     "file": "app/src/main/java/com/ruuvi/station/firebase/domain/PushRegisterInteractor.kt",
+     "line": 15,
+     "component": "1.4",
+     "status": "unchanged"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository",
+     "label": "domain.RuuviNetworkRepository",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt",
+     "line": 26,
+     "component": "1.1.2.2",
+     "status": "unchanged"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, (String) -> Unit)",
+     "label": "NetworkSignInInteractor.signIn(String, (String) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt",
+     "line": 23,
+     "component": "1.1.2.2",
+     "status": "removed",
+     "role": "Old code verification entry point",
+     "changed": "Removed in favour of the version that also carries the email"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkApi.verifyUser(String)",
+     "label": "RuuviNetworkApi.verifyUser(String)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt",
+     "line": 16,
+     "component": "1.1.2.2",
+     "status": "removed",
+     "role": "Old verify endpoint declaration",
+     "changed": "Replaced by the overload that also sends the email"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, (UserVerifyResponse?) -> Unit)",
+     "label": "RuuviNetworkInteractor.verifyUser(String, (UserVerifyResponse?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+     "line": 45,
+     "component": "1.1.2.2",
+     "status": "removed",
+     "role": "Old verify without email",
+     "changed": "Replaced by the overload that forwards the email"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository.verifyUser(String, (UserVerifyResponse?) -> Unit)",
+     "label": "RuuviNetworkRepository.verifyUser(String, (UserVerifyResponse?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt",
+     "line": 94,
+     "component": "1.1.2.2",
+     "status": "removed",
+     "role": "Old repository verify call",
+     "changed": "Replaced by the overload that passes the email to the API"
+    }
+   ],
+   "calls": [
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/ui/SignInActivity.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInActivity.onCreate(Bundle?)",
+     "to": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.verifyCode(String)",
+     "context": true,
+     "line": 123,
+     "change": "context",
+     "label": "passes the typed code",
+     "says": "{from} hands the code the person typed to {to}"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.verifyCode(String)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "context": false,
+     "line": 75,
+     "change": "edited",
+     "label": "hands over the code and email",
+     "says": "{from} now hands the code and the email kept from the first step to {to}"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "context": false,
+     "line": 26,
+     "change": "edited",
+     "label": "passes the email on",
+     "says": "{from} passes the email on to {to}"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "context": false,
+     "line": 46,
+     "change": "edited",
+     "label": "passes the email on",
+     "says": "{from} passes the email on to {to}"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkApi.verifyUser(String, String)",
+     "context": false,
+     "line": 97,
+     "change": "edited",
+     "label": "sends token and email in the URL",
+     "says": "{from} now calls {to} with the email as a second query parameter"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/NetworkTokenRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkTokenRepository.saveTokenInfo(NetworkTokenInfo)",
+     "context": false,
+     "line": 50,
+     "change": "edited",
+     "label": "saves the session on success",
+     "says": "{from} now stores the session in {to} only when the server answers success, not merely when no error text came back"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/firebase/domain/FirebaseInteractor.kt|app.src.main.java.com.ruuvi.station.firebase.domain.FirebaseInteractor",
+     "context": true,
+     "line": 52,
+     "change": "context",
+     "label": "records the sign-in",
+     "says": "{from} tells {to} about the sign-in, as before"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/firebase/domain/PushRegisterInteractor.kt|app.src.main.java.com.ruuvi.station.firebase.domain.PushRegisterInteractor",
+     "context": false,
+     "line": 29,
+     "change": "edited",
+     "label": "registers for push on success",
+     "says": "{from} registers the device with {to} only when the answer carries account data"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.submitEmail(String)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.registerUser(UserRegisterRequest, (UserRegisterResponse?) -> Unit)",
+     "context": false,
+     "line": 49,
+     "change": "inside",
+     "label": "asks for a code",
+     "says": "{from} keeps the same trimmed address it sends to {to}, so the code step can send it back"
+    }
+   ],
+   "boxLines": {
+    "1": "Sign-in by code now names the account",
+    "1.1": "Code and email travel together to the cloud",
+    "1.1.3": "Sign-in screen keeps the email for the code step",
+    "1.1.3.1": "Sends the stored email with the code; goes back if it is gone",
+    "1.1.2": "Verify takes an email and trusts only a real success",
+    "1.1.2.2": "Email added to the verify call; session saved only on success",
+    "1.1.2.4": "Session stored only after a real success",
+    "1.4": "Push registration only after a success with account data"
+   },
+   "tests": [
+    "app/src/test/java/com/ruuvi/station/network/domain/NetworkSignInInteractorTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/RuuviNetworkApiTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/RuuviNetworkInteractorTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/RuuviNetworkRepositoryTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/ui/SignInViewModelTest.kt"
+   ],
+   "docs": [],
+   "pieces": [
+    {
+     "id": "u1p1",
+     "kind": "removal",
+     "title": "Removal of the code-only verify",
+     "what": "The overloads that verified a code without an email are deleted from the screen down to the API, so no caller can skip it.",
+     "lines": 18,
+     "files": [
+      "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt",
+      "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+      "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt",
+      "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt"
+     ],
+     "functions": [
+      "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, (String) -> Unit)",
+      "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkApi.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkApi.verifyUser(String)",
+      "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, (UserVerifyResponse?) -> Unit)",
+      "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository.verifyUser(String, (UserVerifyResponse?) -> Unit)"
+     ],
+     "components": [
+      "1.1.2.2"
+     ]
+    }
+   ],
+   "story": "The person types the code from their email. The screen first takes the address it kept from the step before; if Android stopped the app in between, that address is gone and the screen goes back to ask for it. Otherwise the code and email go down through the sign-in interactor and the cloud client to GET /verify. The session is saved, and the device registered for push, only when the server answers success with account data; any other answer comes back as text the screen shows."
+  },
+  {
+   "id": "u2",
+   "n": 2,
+   "kind": "change",
+   "bucket": "judge",
+   "title": "Wrong codes get their own messages",
+   "what": "The cloud now says why a code failed (wrong, used, expired, too many tries), and the app shows a translated message for each.",
+   "look": {
+    "text": "The sub-code is checked before the general code for every cloud call that is localized, not only sign-in.",
+    "type": "verify",
+    "file": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt",
+    "line": 12,
+    "side": "head"
+   },
+   "files": [
+    "app/src/main/java/com/ruuvi/station/network/data/response/RuuviNetworkResponse.kt",
+    "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt",
+    "app/src/main/res/values-de/strings.xml",
+    "app/src/main/res/values-fi/strings.xml",
+    "app/src/main/res/values-fr/strings.xml",
+    "app/src/main/res/values-pl/strings.xml",
+    "app/src/main/res/values-sv/strings.xml",
+    "app/src/main/res/values/strings.xml"
+   ],
+   "lines": 43,
+   "components": [
+    "1.1.2.3",
+    "1.1.1.1"
+   ],
+   "functions": [
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.verifyCode(String)",
+     "label": "SignInViewModel.verifyCode(String)",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt",
+     "line": 64,
+     "component": "1.1.3.1",
+     "status": "changed"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "label": "NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt",
+     "line": 25,
+     "component": "1.1.2.2",
+     "status": "new",
+     "role": "Verifies the code and reports errors",
+     "changed": "Takes the email, returns a UI text error, reports success as null"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "label": "RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt",
+     "line": 45,
+     "component": "1.1.2.2",
+     "status": "new",
+     "role": "Verifies the user and stores the token",
+     "changed": "Accepts the email, uses the shared success check, saves the token"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkResponseLocalizer.localizeResponse(RuuviNetworkResponse?)",
+     "label": "NetworkResponseLocalizer.localizeResponse(RuuviNetworkResponse?)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt",
+     "line": 10,
+     "component": "1.1.2.3",
+     "status": "changed",
+     "role": "Turns cloud error codes into text",
+     "changed": "Tries the sub-code first, then the general code as before"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkResponseLocalizer.localizeSubCode(String?)",
+     "label": "NetworkResponseLocalizer.localizeSubCode(String?)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt",
+     "line": 39,
+     "component": "1.1.2.3",
+     "status": "new",
+     "role": "Messages for sign-in sub-codes",
+     "changed": "New: invalid, used, expired and too many attempts"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/data/response/RuuviNetworkResponse.kt|app.src.main.java.com.ruuvi.station.network.data.response.RuuviNetworkResponse",
+     "label": "response.RuuviNetworkResponse",
+     "file": "app/src/main/java/com/ruuvi/station/network/data/response/RuuviNetworkResponse.kt",
+     "line": 5,
+     "component": "1.1.1.1",
+     "status": "changed",
+     "role": "A cloud answer",
+     "changed": "Reads sub_code from the answer"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/app/ui/UiText.kt|app.src.main.java.com.ruuvi.station.app.ui.UiText.StringResource",
+     "label": "UiText.StringResource",
+     "file": "app/src/main/java/com/ruuvi/station/app/ui/UiText.kt",
+     "line": 7,
+     "component": "2.1.2",
+     "status": "unchanged"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/app/ui/UiText.kt|app.src.main.java.com.ruuvi.station.app.ui.UiText.DynamicString",
+     "label": "UiText.DynamicString",
+     "file": "app/src/main/java/com/ruuvi/station/app/ui/UiText.kt",
+     "line": 6,
+     "component": "2.1.2",
+     "status": "unchanged"
+    }
+   ],
+   "calls": [
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/ui/SignInViewModel.kt|app.src.main.java.com.ruuvi.station.network.ui.SignInViewModel.verifyCode(String)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "context": true,
+     "line": 75,
+     "change": "context",
+     "label": "hands over the code",
+     "says": "{from} hands the code to {to}, as in flow 1"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "context": true,
+     "line": 26,
+     "change": "context",
+     "label": "verifies the code",
+     "says": "{from} asks {to} to verify the code"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkInteractor.verifyUser(String, String, (UserVerifyResponse?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkResponseLocalizer.localizeResponse(RuuviNetworkResponse?)",
+     "context": true,
+     "line": 47,
+     "change": "context",
+     "label": "translates the server error",
+     "says": "{from} asks {to} to turn the server error into text the person can read"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkResponseLocalizer.localizeResponse(RuuviNetworkResponse?)",
+     "to": "app/src/main/java/com/ruuvi/station/network/data/response/RuuviNetworkResponse.kt|app.src.main.java.com.ruuvi.station.network.data.response.RuuviNetworkResponse",
+     "context": false,
+     "line": 12,
+     "change": "edited",
+     "label": "reads the sub-code",
+     "says": "{from} now reads the sub_code field of {to} before its general code"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkResponseLocalizer.localizeResponse(RuuviNetworkResponse?)",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/NetworkResponseLocalizer.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkResponseLocalizer.localizeSubCode(String?)",
+     "context": false,
+     "line": 12,
+     "change": "added",
+     "helper": true
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/app/ui/UiText.kt|app.src.main.java.com.ruuvi.station.app.ui.UiText.StringResource",
+     "context": false,
+     "line": 32,
+     "change": "added",
+     "label": "falls back to translated text",
+     "says": "{from} shows the translated unknown-error text from {to} when the server sends no message"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/NetworkSignInInteractor.kt|app.src.main.java.com.ruuvi.station.network.domain.NetworkSignInInteractor.signIn(String, String, (UiText?) -> Unit)",
+     "to": "app/src/main/java/com/ruuvi/station/app/ui/UiText.kt|app.src.main.java.com.ruuvi.station.app.ui.UiText.DynamicString",
+     "context": false,
+     "line": 34,
+     "change": "added",
+     "label": "wraps the server message",
+     "says": "{from} wraps the translated server message as {to} for the screen"
+    }
+   ],
+   "boxLines": {
+    "1.1.2.3": "Four sign-in sub-codes get their own text",
+    "1.1.1": "Cloud answers carry a sub-code",
+    "1.1.1.1": "sub_code parsed into every cloud answer",
+    "1.1.2.2": "Unknown errors fall back to translated text"
+   },
+   "tests": [
+    "app/src/test/java/com/ruuvi/station/network/data/RuuviNetworkResponseTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/NetworkResponseLocalizerTest.kt"
+   ],
+   "docs": [],
+   "pieces": [],
+   "story": "When verify fails, the cloud now adds a sub_code to its answer. Every cloud answer reads that field, and the localizer tries it before the general error code, so a wrong, used or expired code and a lockout each get their own message. The four messages are translated into English, German, Finnish, French, Polish and Swedish. Answers without a sub-code keep the messages they had, and an answer with no message at all now shows the translated unknown error instead of English text."
+  },
+  {
+   "id": "u3",
+   "n": 3,
+   "kind": "fix",
+   "bucket": "judge",
+   "title": "Logs stop carrying codes, tokens and addresses",
+   "what": "One shared HTTP logger logs nothing in release builds and hides the session token, code and email in debug ones; the code entry and sharing screens stop logging what was typed or injected.",
+   "look": {
+    "text": "Release builds now log no HTTP traffic at all; before, they logged full bodies, session tokens included.",
+    "type": "verify",
+    "file": "app/src/main/java/com/ruuvi/station/network/domain/HttpLogging.kt",
+    "line": 19,
+    "side": "head"
+   },
+   "files": [
+    "app/src/main/java/com/ruuvi/station/network/domain/HttpLogging.kt",
+    "app/src/main/java/com/ruuvi/station/dfu/domain/GitHubRepository.kt",
+    "app/src/main/java/com/ruuvi/station/network/ui/CodeEditView.kt",
+    "app/src/main/java/com/ruuvi/station/network/ui/ShareSensorActivity.kt"
+   ],
+   "lines": 37,
+   "components": [
+    "1.1.2.2",
+    "9.2",
+    "1.1.3.5",
+    "1.1.3.3"
+   ],
+   "functions": [
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/HttpLogging.kt|app.src.main.java.com.ruuvi.station.network.domain.HttpLogging.createHttpLoggingInterceptor(Boolean, HttpLoggingInterceptor.Logger)",
+     "label": "createHttpLoggingInterceptor(Boolean, HttpLoggingInterceptor.Logger)",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/HttpLogging.kt",
+     "line": 13,
+     "component": "1.1.2.2",
+     "status": "new",
+     "role": "Builds the HTTP logger",
+     "changed": "New: off in release, redacts Authorization, token, email and accessToken in debug"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository",
+     "label": "domain.RuuviNetworkRepository",
+     "file": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt",
+     "line": 26,
+     "component": "1.1.2.2",
+     "status": "changed",
+     "role": "Ruuvi Cloud client",
+     "changed": "Uses the shared logger"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/dfu/domain/GitHubRepository.kt|app.src.main.java.com.ruuvi.station.dfu.domain.GitHubRepository",
+     "label": "domain.GitHubRepository",
+     "file": "app/src/main/java/com/ruuvi/station/dfu/domain/GitHubRepository.kt",
+     "line": 13,
+     "component": "9.2",
+     "status": "changed",
+     "role": "Firmware release lookup",
+     "changed": "Uses the shared logger instead of full-body logging"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/CodeEditView.kt|app.src.main.java.com.ruuvi.station.network.ui.CodeEditView.processChanges()",
+     "label": "CodeEditView.processChanges()",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/CodeEditView.kt",
+     "line": 66,
+     "component": "1.1.3.5",
+     "status": "changed",
+     "changed": "Logs the code length, not the code"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/CodeEditView.kt|app.src.main.java.com.ruuvi.station.network.ui.CodeEditView.CodeEditTextWatcher.onTextChanged(CharSequence?, Int, Int, Int)",
+     "label": "CodeEditTextWatcher.onTextChanged(...)",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/CodeEditView.kt",
+     "line": 86,
+     "component": "1.1.3.5",
+     "status": "changed",
+     "changed": "Stops logging the typed text"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/CodeEditView.kt|app.src.main.java.com.ruuvi.station.network.ui.CodeEditView.CodeEditTextWatcher.afterTextChanged(Editable)",
+     "label": "CodeEditTextWatcher.afterTextChanged(Editable)",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/CodeEditView.kt",
+     "line": 91,
+     "component": "1.1.3.5",
+     "status": "changed",
+     "changed": "Logs the length only"
+    },
+    {
+     "key": "app/src/main/java/com/ruuvi/station/network/ui/ShareSensorActivity.kt|app.src.main.java.com.ruuvi.station.network.ui.ShareSensorActivity.SharingWebView(ScaffoldState, String?, String, Modifier)",
+     "label": "SharingWebView(...)",
+     "file": "app/src/main/java/com/ruuvi/station/network/ui/ShareSensorActivity.kt",
+     "line": 367,
+     "component": "1.1.3.3",
+     "status": "changed",
+     "changed": "Stops logging the script that carries the session token"
+    }
+   ],
+   "calls": [
+    {
+     "from": "app/src/main/java/com/ruuvi/station/network/domain/RuuviNetworkRepository.kt|app.src.main.java.com.ruuvi.station.network.domain.RuuviNetworkRepository",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/HttpLogging.kt|app.src.main.java.com.ruuvi.station.network.domain.HttpLogging.createHttpLoggingInterceptor(Boolean, HttpLoggingInterceptor.Logger)",
+     "context": false,
+     "line": 36,
+     "change": "added",
+     "label": "builds its logger with",
+     "says": "{from} now builds its HTTP logger with {to}"
+    },
+    {
+     "from": "app/src/main/java/com/ruuvi/station/dfu/domain/GitHubRepository.kt|app.src.main.java.com.ruuvi.station.dfu.domain.GitHubRepository",
+     "to": "app/src/main/java/com/ruuvi/station/network/domain/HttpLogging.kt|app.src.main.java.com.ruuvi.station.network.domain.HttpLogging.createHttpLoggingInterceptor(Boolean, HttpLoggingInterceptor.Logger)",
+     "context": false,
+     "line": 17,
+     "change": "added",
+     "label": "builds its logger with",
+     "says": "{from} now builds its HTTP logger with {to} instead of logging full bodies"
+    }
+   ],
+   "boxLines": {
+    "1.1.2.2": "Shared HTTP logger: off in release, redacted in debug",
+    "9.2": "Firmware lookups use the shared logger",
+    "1.1.3.5": "Code input logs lengths, not codes",
+    "1.1.3.3": "Sharing page stops logging the token script"
+   },
+   "tests": [
+    "app/src/test/java/com/ruuvi/station/network/domain/HttpLoggingTest.kt"
+   ],
+   "docs": [],
+   "pieces": [],
+   "story": "Both HTTP clients, the Ruuvi Cloud one and the firmware lookup on GitHub, now build their logger from one function. In release builds it logs nothing, where before it logged every body, session tokens included. In debug builds it hides the Authorization header, the token and email query parameters and any accessToken in a body. The code entry view logs lengths instead of the code, and the sharing web view no longer logs the script that injects the session token."
+  },
+  {
+   "id": "u4",
+   "n": 4,
+   "kind": "tests",
+   "bucket": "skim",
+   "title": "Tests for sign-in, error messages and logging",
+   "what": "Eight new test files: the sign-in chain with and without an email, each sub-code message, old servers without sub_code, and release builds logging nothing.",
+   "look": null,
+   "files": [
+    "app/src/test/java/com/ruuvi/station/network/data/RuuviNetworkResponseTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/HttpLoggingTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/NetworkResponseLocalizerTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/NetworkSignInInteractorTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/RuuviNetworkApiTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/RuuviNetworkInteractorTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/domain/RuuviNetworkRepositoryTest.kt",
+    "app/src/test/java/com/ruuvi/station/network/ui/SignInViewModelTest.kt"
+   ],
+   "lines": 777,
+   "components": [],
+   "functions": [],
+   "calls": [],
+   "boxLines": {},
+   "tests": [],
+   "docs": [],
+   "pieces": []
+  }
+ ]
+}
